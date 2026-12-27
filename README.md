@@ -69,6 +69,58 @@ Sample conversation:
 3. "My name is Budi, phone 08123456789."
 4. "Yes, please place the order."
 
+## Other Ways to Try It
+
+> **Tested setup:** I have only tried this project locally over stdio. The
+> hosted (remote HTTP) steps below are untested. If you run into any trouble,
+> please open an issue in this repository. Feedback is welcome.
+
+### Local (stdio)
+
+The AI app starts the server itself, so `php artisan serve` is not needed.
+Make sure the server is registered as a local server in `routes/ai.php`:
+
+```php
+use App\Mcp\Servers\ShopServer;
+use Laravel\Mcp\Facades\Mcp;
+
+Mcp::local('shop', ShopServer::class);
+```
+
+Claude Desktop (`claude_desktop_config.json`, opened from
+**Settings > Developer > Edit Config**):
+
+```json
+{
+  "mcpServers": {
+    "orders": {
+      "command": "php",
+      "args": ["/absolute/path/to/project/artisan", "mcp:start", "shop"]
+    }
+  }
+}
+```
+
+Restart Claude Desktop after saving.
+
+### Hosted (remote HTTP)
+
+Deploy the app to a hosting service with a public HTTPS URL, then add
+`https://your-domain.com/mcp/shop` to an AI app:
+
+- **Claude** (web or desktop): add it as a custom connector in the connector
+  settings, with no sign-in.
+- **Gemini**: add it as a custom app under **Settings > Connected Apps**.
+  Availability depends on your account type and region.
+- **Other apps**: any client that supports remote MCP over HTTP.
+
+`localhost` URLs do not work for web-based AI apps, because they connect from
+their own servers.
+
+> **Warning:** this demo has no authentication. Anyone who knows the URL can
+> create orders. Use dummy data only, set `APP_DEBUG=false`, add rate limiting,
+> and take the server offline after testing.
+
 ## Design Decisions
 
 - **Prices are calculated server-side.** The LLM only sends product IDs and
