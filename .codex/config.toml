@@ -1,0 +1,4 @@
+[mcp_servers.pos-shop]
+command = "php"
+args = ["artisan", "mcp:start", "shop"]
+cwd = "."
