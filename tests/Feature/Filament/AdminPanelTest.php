@@ -62,6 +62,7 @@ class AdminPanelTest extends TestCase
         $order = Order::factory()->create([
             'customer_id' => $customer->id,
             'total' => 50000,
+            'notes' => 'Tanpa gula, bungkus terpisah',
             'ordered_at' => now(),
         ]);
         $item = OrderItem::factory()->create([
@@ -75,7 +76,13 @@ class AdminPanelTest extends TestCase
         $this->actingAs($user)
             ->get("/admin/orders/{$order->id}")
             ->assertOk()
-            ->assertSee('Budi Santoso');
+            ->assertSee('Budi Santoso')
+            ->assertSee('Tanpa gula, bungkus terpisah');
+
+        $this->actingAs($user)
+            ->get('/admin/orders')
+            ->assertOk()
+            ->assertSee('Tanpa gula, bungkus terpisah');
 
         $this->actingAs($user)->get('/admin/orders/create')->assertNotFound();
         $this->actingAs($user)->get("/admin/orders/{$order->id}/edit")->assertNotFound();

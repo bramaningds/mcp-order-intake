@@ -29,7 +29,7 @@ input, calculates prices, and stores the order.
 |---|---|
 | `search_products` | Search products (up to 20 results) |
 | `get_product` | Get product details |
-| `create_order` | Record a new order |
+| `create_order` | Record a new order, with optional customer notes |
 
 ## Getting Started
 

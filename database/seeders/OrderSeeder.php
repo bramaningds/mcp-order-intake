@@ -24,6 +24,9 @@ class OrderSeeder extends Seeder
 
         Order::factory(20)
             ->recycle($customers)
+            ->sequence(fn (): array => [
+                'notes' => fake()->optional(0.4)->sentence(),
+            ])
             ->create();
     }
 }

@@ -29,6 +29,11 @@ class OrdersTable
                 TextColumn::make('total')
                     ->money('IDR', locale: 'id', decimalPlaces: 0)
                     ->sortable(),
+                TextColumn::make('notes')
+                    ->label('Notes')
+                    ->limit(50)
+                    ->placeholder('-')
+                    ->toggleable(),
                 TextColumn::make('ordered_at')
                     ->dateTime()
                     ->sortable(),

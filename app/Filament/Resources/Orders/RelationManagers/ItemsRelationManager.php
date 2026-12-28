@@ -14,10 +14,11 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->recordTitleAttribute('product.name')
+            ->searchable(false)
+            ->paginated(false)
             ->columns([
                 TextColumn::make('product.name')
-                    ->label('Product')
-                    ->searchable(),
+                    ->label('Product'),
                 TextColumn::make('quantity')
                     ->numeric()
                     ->sortable(),

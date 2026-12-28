@@ -90,6 +90,90 @@ class CreateOrderToolTest extends TestCase
         ]);
     }
 
+    public function test_saves_trimmed_notes_and_returns_them(): void
+    {
+        $product = Product::factory()->create(['price' => 10_000]);
+
+        $result = $this->callTool('create_order', [
+            'customer_name' => 'Budi Santoso',
+            'phone' => '08123456789',
+            'notes' => '  Tanpa gula, bungkus terpisah  ',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $this->assertFalse($result['isError']);
+        $this->assertSame('Tanpa gula, bungkus terpisah', $result['data']['notes']);
+
+        $order = Order::query()->sole();
+        $this->assertSame('Tanpa gula, bungkus terpisah', $order->notes);
+    }
+
+    public function test_notes_are_optional_and_blank_notes_are_saved_as_null(): void
+    {
+        $product = Product::factory()->create(['price' => 10_000]);
+
+        $withoutNotes = $this->callTool('create_order', [
+            'customer_name' => 'Budi Santoso',
+            'phone' => '08123456789',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $this->assertFalse($withoutNotes['isError']);
+        $this->assertArrayHasKey('notes', $withoutNotes['data']);
+        $this->assertNull($withoutNotes['data']['notes']);
+        $this->assertNull(Order::query()->sole()->notes);
+
+        $blankNotes = $this->callTool('create_order', [
+            'customer_name' => 'Siti Aminah',
+            'phone' => '081200000000',
+            'notes' => '   ',
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $this->assertFalse($blankNotes['isError']);
+        $this->assertNull($blankNotes['data']['notes']);
+        $this->assertNull(Order::query()->latest('id')->first()->notes);
+    }
+
+    public function test_rejects_notes_longer_than_one_thousand_characters(): void
+    {
+        $product = Product::factory()->create(['price' => 10_000]);
+
+        $result = $this->callTool('create_order', [
+            'customer_name' => 'Budi Santoso',
+            'phone' => '08123456789',
+            'notes' => str_repeat('a', 1001),
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $this->assertTrue($result['isError']);
+        $this->assertStringContainsString('Catatan maksimal 1000 karakter.', $result['text']);
+
+        $invalidType = $this->callTool('create_order', [
+            'customer_name' => 'Budi Santoso',
+            'phone' => '08123456789',
+            'notes' => ['bukan teks'],
+            'items' => [
+                ['product_id' => $product->id, 'quantity' => 1],
+            ],
+        ]);
+
+        $this->assertTrue($invalidType['isError']);
+        $this->assertStringContainsString('Catatan harus berupa teks.', $invalidType['text']);
+
+        $this->assertSame(0, Customer::count());
+        $this->assertSame(0, Order::count());
+        $this->assertSame(0, OrderItem::count());
+    }
+
     public function test_accepts_quantity_boundaries_one_and_one_hundred(): void
     {
         $first = Product::factory()->create(['price' => 10_000]);

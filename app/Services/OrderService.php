@@ -15,9 +15,12 @@ class OrderService
      *
      * @param  array<int, array{product_id: int|string, quantity: int|string}>  $items
      */
-    public function createOrder(string $customerName, string $phone, array $items): Order
+    public function createOrder(string $customerName, string $phone, array $items, ?string $notes = null): Order
     {
-        return DB::transaction(function () use ($customerName, $phone, $items): Order {
+        $notes = $notes !== null ? trim($notes) : null;
+        $notes = $notes === '' ? null : $notes;
+
+        return DB::transaction(function () use ($customerName, $phone, $items, $notes): Order {
             $productIds = array_map(
                 fn (array $item): int => (int) $item['product_id'],
                 $items,
@@ -63,6 +66,7 @@ class OrderService
             $order = Order::create([
                 'customer_id' => $customer->id,
                 'total' => $total,
+                'notes' => $notes,
                 'ordered_at' => now(),
             ]);
 

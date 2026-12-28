@@ -21,6 +21,7 @@ class OrderFactory extends Factory
         return [
             'customer_id' => Customer::factory(),
             'total' => 0,
+            'notes' => null,
             'ordered_at' => fake()->dateTimeBetween('-1 year', 'now'),
         ];
     }

@@ -13,7 +13,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
 
 #[Name('create_order')]
-#[Description('Membuat order baru untuk pelanggan baru. Harga, subtotal, total, dan waktu order dihitung oleh server dari database. Panggil hanya setelah pelanggan mengonfirmasi rincian pesanan.')]
+#[Description('Membuat order baru untuk pelanggan baru. Harga, subtotal, total, dan waktu order dihitung oleh server dari database. Catatan pelanggan bersifat opsional. Panggil hanya setelah pelanggan mengonfirmasi rincian pesanan.')]
 class CreateOrder extends Tool
 {
     /**
@@ -24,6 +24,7 @@ class CreateOrder extends Tool
         $request->merge([
             'customer_name' => is_string($request->get('customer_name')) ? trim($request->get('customer_name')) : $request->get('customer_name'),
             'phone' => is_string($request->get('phone')) ? trim($request->get('phone')) : $request->get('phone'),
+            'notes' => is_string($request->get('notes')) ? trim($request->get('notes')) : $request->get('notes'),
         ]);
 
         $validated = $request->validate([
@@ -33,6 +34,7 @@ class CreateOrder extends Tool
             'items.*' => ['required', 'array'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:100'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ], [
             'customer_name.required' => 'Nama pelanggan wajib diisi.',
             'customer_name.string' => 'Nama pelanggan harus berupa teks.',
@@ -51,12 +53,15 @@ class CreateOrder extends Tool
             'items.*.quantity.integer' => 'Jumlah produk harus berupa bilangan bulat.',
             'items.*.quantity.min' => 'Jumlah produk minimal 1.',
             'items.*.quantity.max' => 'Jumlah produk maksimal 100.',
+            'notes.string' => 'Catatan harus berupa teks.',
+            'notes.max' => 'Catatan maksimal 1000 karakter.',
         ]);
 
         $order = $orders->createOrder(
             $validated['customer_name'],
             $validated['phone'],
             $validated['items'],
+            $validated['notes'] ?? null,
         );
 
         return Response::json([
@@ -66,6 +71,7 @@ class CreateOrder extends Tool
                 'phone' => $order->customer->phone,
             ],
             'ordered_at' => $order->ordered_at->toIso8601String(),
+            'notes' => $order->notes,
             'items' => $order->items
                 ->map(fn (OrderItem $item): array => [
                     'product_id' => $item->product_id,
@@ -113,6 +119,9 @@ class CreateOrder extends Tool
                 )
                 ->min(1)
                 ->required(),
+            'notes' => $schema->string()
+                ->description('Catatan tambahan dari pelanggan untuk pesanan ini, misalnya permintaan khusus. Opsional, maksimal 1000 karakter.')
+                ->max(1000),
         ];
     }
 }

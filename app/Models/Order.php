@@ -21,6 +21,7 @@ class Order extends Model
     protected $fillable = [
         'customer_id',
         'total',
+        'notes',
         'ordered_at',
     ];
 

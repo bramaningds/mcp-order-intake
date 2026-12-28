@@ -45,13 +45,15 @@ class ShopServerTest extends TestCase
             ['customer_name', 'phone', 'items'],
             $createSchema['required'],
         );
+        $this->assertArrayHasKey('notes', $createSchema['properties']);
+        $this->assertNotContains('notes', $createSchema['required']);
         $itemSchema = $createSchema['properties']['items']['items'];
         $this->assertSame(['product_id', 'quantity'], $itemSchema['required']);
         $this->assertSame(1, $itemSchema['properties']['quantity']['minimum']);
         $this->assertSame(100, $itemSchema['properties']['quantity']['maximum']);
     }
 
-    public function test_endpoint_is_public_and_exposes_indonesian_instructions(): void
+    public function test_endpoint_is_public_and_exposes_instructions(): void
     {
         $response = $this->postJson('/mcp/shop', [
             'jsonrpc' => '2.0',
@@ -65,18 +67,18 @@ class ShopServerTest extends TestCase
         ]);
 
         $response->assertOk();
-        $this->assertSame('Toko Online', $response->json('result.serverInfo.name'));
+        $this->assertSame('MCP Order Intake', $response->json('result.serverInfo.name'));
 
         $instructions = (string) $response->json('result.instructions');
 
-        $this->assertStringContainsString('bahasa Indonesia', $instructions);
         $this->assertStringContainsString('search_products', $instructions);
         $this->assertStringContainsString('get_product', $instructions);
-        $this->assertStringContainsString('minta nama pelanggan dan nomor telepon', $instructions);
-        $this->assertStringContainsString('konfirmasi eksplisit', $instructions);
-        $this->assertStringContainsString('Jangan memanggil `create_order` sebelum pelanggan mengonfirmasi.', $instructions);
-        $this->assertStringContainsString('Jangan menjanjikan pembayaran', $instructions);
-        $this->assertStringContainsString('pembayaran belum tersedia', $instructions);
+        $this->assertStringContainsString('name and phone number', $instructions);
+        $this->assertStringContainsString('notes are optional', $instructions);
+        $this->assertStringContainsString('explicit confirmation', $instructions);
+        $this->assertStringContainsString('Do not call `create_order` until the customer confirms.', $instructions);
+        $this->assertStringContainsString('Do not promise payment', $instructions);
+        $this->assertStringContainsString('payment feature is not available yet', $instructions);
     }
 
     public function test_rate_limit_rejects_requests_after_sixty_per_minute(): void

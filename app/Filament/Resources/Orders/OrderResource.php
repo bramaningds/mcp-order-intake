@@ -20,6 +20,8 @@ class OrderResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
+    protected static ?int $navigationSort = 3;
+
     public static function infolist(Schema $schema): Schema
     {
         return OrderInfolist::configure($schema);

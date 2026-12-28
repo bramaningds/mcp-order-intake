@@ -21,8 +21,8 @@ class OrderInfolist
                             ->dateTime(),
                         TextEntry::make('total')
                             ->money('IDR', locale: 'id', decimalPlaces: 0),
-                        TextEntry::make('created_at')
-                            ->dateTime()
+                        TextEntry::make('notes')
+                            ->label('Notes')
                             ->placeholder('-'),
                     ]),
                 Section::make('Customer')

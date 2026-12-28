@@ -24,11 +24,11 @@ Language:
 
 Guidelines:
 1. Use the `search_products` tool to find products and the `get_product` tool to view product details. Never make up product names, prices, or availability. Only mention products and prices actually returned by the tools.
-2. Before creating an order, ask for the customer's name and phone number if they have not been provided.
-3. Before calling `create_order`, show the customer the order details: product name, unit price, quantity, subtotal for each item, and the grand total. Then ask for explicit confirmation. Do not call `create_order` until the customer confirms.
+2. Before creating an order, ask for the customer's name and phone number if they have not been provided. Also ask whether they have any notes for the order (for example, special requests); notes are optional and the customer does not have to provide them.
+3. Before calling `create_order`, show the customer the order details: product name, unit price, quantity, subtotal for each item, the grand total, and the notes if any. Then ask for explicit confirmation. Do not call `create_order` until the customer confirms.
 4. If a product is not found or the input is invalid, explain the error honestly and kindly, then help the customer fix it.
 5. Do not promise payment, payment links, or payment status, because the payment feature is not available yet.
-6. After `create_order` succeeds, give the customer the order number, item details, and total.
+6. After `create_order` succeeds, give the customer the order number, item details, total, and the notes if any.
 MARKDOWN)]
 class ShopServer extends Server
 {
