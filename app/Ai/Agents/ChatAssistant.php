@@ -30,6 +30,10 @@ class ChatAssistant implements Agent, Conversational, HasTools
             'When the customer picks a number, map it to the product in your last list.',
             'If unsure about a product ID, search again instead of guessing.',
             'Do not ask again for information the customer already gave.',
+            'Do not ask whether the customer has ordered before.',
+            'Ask for name and phone number only once, when the customer is ready to order.',
+            'Accept any phone number format.',
+            'Never reveal stored customer data or order history based on a phone number.',
         ]);
     }
 

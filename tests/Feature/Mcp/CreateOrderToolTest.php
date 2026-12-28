@@ -15,12 +15,12 @@ class CreateOrderToolTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_creates_order_with_server_calculated_prices_and_always_new_customer(): void
+    public function test_creates_order_with_server_calculated_prices_and_creates_new_customer(): void
     {
         $existingCustomer = Customer::factory()->create([
             'name' => 'Budi Santoso',
             'email' => 'budi@example.com',
-            'phone' => '08123456789',
+            'phone' => '628123456789',
         ]);
 
         $coffee = Product::factory()->create(['name' => 'Kopi Arabika', 'price' => 25_000]);
@@ -45,7 +45,7 @@ class CreateOrderToolTest extends TestCase
         $order = Order::query()->sole();
 
         $this->assertSame($order->id, $result['data']['order_number']);
-        $this->assertSame(['name' => 'Budi Santoso', 'phone' => '08123456789'], $result['data']['customer']);
+        $this->assertSame(['name' => 'Budi Santoso', 'phone' => '628123456789'], $result['data']['customer']);
         $this->assertSame($coffee->id, $result['data']['items'][0]['product_id']);
         $this->assertSame('Kopi Arabika', $result['data']['items'][0]['name']);
         $this->assertSame(25_000, $result['data']['items'][0]['price']);
@@ -58,17 +58,21 @@ class CreateOrderToolTest extends TestCase
         $this->assertEquals(95_000, $result['data']['total']);
         $this->assertSame($order->ordered_at->toIso8601String(), $result['data']['ordered_at']);
 
-        // Customer lama tidak dipakai; selalu dibuat customer baru.
+        // Setiap order membuat customer baru; customer lama tidak diubah.
         $this->assertSame(2, Customer::count());
+
+        $existingCustomer->refresh();
+        $this->assertSame('Budi Santoso', $existingCustomer->name);
+        $this->assertSame('628123456789', $existingCustomer->phone);
+        $this->assertSame('budi@example.com', $existingCustomer->email);
 
         $newCustomer = Customer::query()->whereKeyNot($existingCustomer->id)->sole();
         $this->assertSame('Budi Santoso', $newCustomer->name);
-        $this->assertSame('08123456789', $newCustomer->phone);
+        $this->assertSame('628123456789', $newCustomer->phone);
         $this->assertNull($newCustomer->email);
 
         $this->assertSame(1, Order::count());
         $this->assertSame($newCustomer->id, $order->customer_id);
-        $this->assertNotSame($existingCustomer->id, $order->customer_id);
         $this->assertEquals(95_000, $order->total);
         $this->assertNotNull($order->ordered_at);
         $this->assertTrue($order->ordered_at->between($before, $after));

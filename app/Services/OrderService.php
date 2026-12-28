@@ -60,7 +60,7 @@ class OrderService
 
             $customer = Customer::create([
                 'name' => $customerName,
-                'phone' => $phone,
+                'phone' => Customer::normalizePhone($phone),
             ]);
 
             $order = Order::create([

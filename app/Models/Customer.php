@@ -23,6 +23,25 @@ class Customer extends Model
         'phone',
     ];
 
+    public static function normalizePhone(string $phone): string
+    {
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        if (str_starts_with($digits, '628')) {
+            return $digits;
+        }
+
+        if (str_starts_with($digits, '08')) {
+            return '628'.substr($digits, 2);
+        }
+
+        if (str_starts_with($digits, '8')) {
+            return '628'.substr($digits, 1);
+        }
+
+        return $digits;
+    }
+
     /**
      * Get the orders for the customer.
      */
