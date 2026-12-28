@@ -23,7 +23,14 @@ class ChatAssistant implements Agent, Conversational, HasTools
      */
     public function instructions(): Stringable|string
     {
-        return 'You are a helpful assistant.';
+        return join(' ', [
+            'Keep replies short, max 5 lines unless showing products or an order summary.',
+            'Ask only one question at a time.',
+            'Show at most 5 products, as a numbered list with prices.',
+            'When the customer picks a number, map it to the product in your last list.',
+            'If unsure about a product ID, search again instead of guessing.',
+            'Do not ask again for information the customer already gave.',
+        ]);
     }
 
     /**
@@ -44,7 +51,7 @@ class ChatAssistant implements Agent, Conversational, HasTools
     public function tools(): iterable
     {
         return [
-            ...Client::local('php', ['artisan', 'mcp:start', 'shop'])->tools(),
+            ...Client::local('php', [base_path('artisan'), 'mcp:start', 'shop'])->tools(),
         ];
     }
 }
