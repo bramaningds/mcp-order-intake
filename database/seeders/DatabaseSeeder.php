@@ -22,6 +22,12 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ]);
 
+        User::factory()->create([
+            'name' => 'Admin',
+            'email' => 'admin@demo.com',
+            'password' => 'password',
+        ]);
+
         $this->call([
             CustomerSeeder::class,
             ProductSeeder::class,

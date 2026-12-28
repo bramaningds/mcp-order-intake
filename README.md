@@ -48,6 +48,19 @@ php artisan serve
 
 Endpoint: `http://127.0.0.1:8000/mcp/shop`
 
+## Admin Panel
+
+Filament admin panel: `http://127.0.0.1:8000/admin`
+
+The seeder creates an admin user for the panel:
+
+- Email: `admin@demo.com`
+- Password: `password`
+
+Products and customers can be created, edited, and deleted. Orders and their
+items are read-only. Any authenticated user can access the panel. For an
+existing database without the seeded admin, run `php artisan make:filament-user`.
+
 ## Try It
 
 With MCP Inspector:
