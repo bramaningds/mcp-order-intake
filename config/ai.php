@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => 'gemini',
+    'default' => env('model', 'gemini'),
     'default_for_images' => 'gemini',
     'default_for_audio' => 'openai',
     'default_for_transcription' => 'openai',
@@ -93,6 +93,11 @@ return [
         'deepseek' => [
             'driver' => 'deepseek',
             'key' => env('DEEPSEEK_API_KEY'),
+            'models' => [
+                'text' => [
+                    'default' => env('DEEPSEEK_MODEL', 'deepseek-flash'),
+                ],
+            ],
         ],
 
         'eleven' => [
