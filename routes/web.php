@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Ai\Messages\Message;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect('/chat');
 });
 
 Route::get('/chat', function (Request $request) {
